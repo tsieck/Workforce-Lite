@@ -1,0 +1,14 @@
+node_modules/
+.env*
+*.sqlite*
+*.db*
+*.ics
+*.csv
+*.xlsx
+*.pdf
+*.log
+Workforce-Lite.html
+coverage/
+.DS_Store
+
+.openai/
