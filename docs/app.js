@@ -120,13 +120,14 @@ function view(group,events,open){
 }
 function overview(group,events,open){
   const s=summarize(group,events,db.today,days),prev=summarize(group,events,shift(db.today,-days),days)
-  const stats=[['Attendance rate','rate','present','info'],['Absences','absent','absent','absences'],['Late arrivals','late','clock','late'],['Pending review','pending','queue','go:3']]
+  const countLabel=(n,word)=>n+' '+word+(n===1?'':'s')
+  const stats=[['Attendance rate','rate','present','info'],['Missed shifts','absent','absent','absences'],['Late arrivals','late','clock','late'],['Pending review','pending','queue','go:3']]
   const metrics=stats.map(([label,k,ico,key],i)=>{
     const rate=i===0,value=rate?pct(s.rate):i===3?open.length:s[k]
     const delta=+(s[k]-prev[k]).toFixed(1)
     const series=s.series.slice(-14).map(d=>d[k]||0)
     return btn(key,`<div class="metric-label">${icon(ico,17)}${label}</div><div class="value">${value}${i<3?spark(series,[colors[0],colors[1],colors[2]][i],i):''}</div>
-      <small>${i===3?open.filter(r=>r.status==='Pending').length+' incidents · '+open.filter(r=>r.document?.status==='Submitted').length+' documents':`<b class="${delta===0?'':(rate?delta>0:delta<0)?'good':'bad'}">${delta>0?'+':''}${delta}${rate?' pp':''}</b> vs prior ${days} days`}</small>`,'metric')
+      <small>${i===3?countLabel(open.filter(r=>r.status==='Pending').length,'incident')+' · '+countLabel(open.filter(r=>r.document?.status==='Submitted').length,'document'):`<b class="${delta===0?'':(rate?delta>0:delta<0)?'good':'bad'}">${delta>0?'+':''}${delta}${rate?' pp':''}</b> vs prior ${days} days`}</small>`,'metric')
   }).join('')
   return `<section class="metrics">${metrics}</section><div class="charts">
   <section class="chart"><div class="sectionHead"><h2>Attendance trend</h2><div class="chartlabel"><i></i>Daily rate</div></div>${trend(s.series)}</section>
